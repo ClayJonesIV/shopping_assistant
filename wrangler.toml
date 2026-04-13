@@ -1,0 +1,7 @@
+name = "price-snap"
+main = "worker.js"
+compatibility_date = "2026-04-13"
+
+[assets]
+directory = "."
+binding = "ASSETS"

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Price Snap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero-card">
+      <p class="eyebrow">Cloud-Ready Mobile Shopping Assistant</p>
+      <h1>Decide in the aisle whether to buy now or buy later at Walmart.</h1>
+      <p class="hero-copy">
+        Snap the product, capture the shelf details, and let the app compare unit value, match confidence, and a Walmart alternative in seconds.
+      </p>
+      <div class="hero-pills">
+        <span>Fast aisle decisions</span>
+        <span>Confidence-based matching</span>
+        <span>Anthropic workflow ready</span>
+      </div>
+    </section>
+
+    <section class="card workflow-card">
+      <div class="section-heading">
+        <h2>How this app is designed to work</h2>
+        <p>The UI is optimized for the simplest high-confidence path: identify, compare, then save the decision.</p>
+      </div>
+      <div class="workflow-grid">
+        <article>
+          <strong>1. Capture</strong>
+          <p>Photo of the product or shelf tag for quick reference while shopping.</p>
+        </article>
+        <article>
+          <strong>2. Identify</strong>
+          <p>Use barcode, OCR text, or manual inputs to describe the item and size.</p>
+        </article>
+        <article>
+          <strong>3. Compare</strong>
+          <p>Cloud workflow scores the match and returns a recommendation with confidence.</p>
+        </article>
+        <article>
+          <strong>4. Decide</strong>
+          <p>Send the item to your physical cart or save it for a later Walmart run.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="card capture-card">
+      <div class="section-heading">
+        <h2>1. Capture the item</h2>
+        <p>Mobile browsers can open the rear camera directly. The image is used for reference now and is ready for OCR later.</p>
+      </div>
+
+      <label class="upload-panel" for="photoInput">
+        <input id="photoInput" type="file" accept="image/*" capture="environment">
+        <span class="upload-title">Take or choose a photo</span>
+        <span class="upload-subtitle">Try the product front, barcode, or shelf tag.</span>
+      </label>
+
+      <div class="preview-frame" id="previewFrame" aria-live="polite">
+        <p>No image selected yet.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>2. Tell the app what you found</h2>
+        <p>These fields are enough for the frontend now and align with the future cloud comparison workflow.</p>
+      </div>
+
+      <form id="productForm" class="product-form">
+        <label>
+          Current store
+          <input id="storeName" name="storeName" type="text" placeholder="Ex: Target" value="Current store" required>
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Product name
+            <input id="productName" name="productName" type="text" placeholder="Ex: Cheerios" required>
+          </label>
+
+          <label>
+            Brand
+            <input id="brandName" name="brandName" type="text" placeholder="Ex: General Mills">
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Barcode or UPC
+            <input id="barcode" name="barcode" type="text" inputmode="numeric" placeholder="Optional">
+          </label>
+
+          <label>
+            Category
+            <input id="category" name="category" type="text" placeholder="Ex: Cereal">
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            In-store price
+            <input id="storePrice" name="storePrice" type="number" min="0" step="0.01" placeholder="4.99" required>
+          </label>
+
+          <label>
+            Size
+            <input id="storeSize" name="storeSize" type="number" min="0" step="0.01" placeholder="18" required>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Unit
+            <select id="storeUnit" name="storeUnit">
+              <option value="oz">oz</option>
+              <option value="fl oz">fl oz</option>
+              <option value="lb">lb</option>
+              <option value="count">count</option>
+            </select>
+          </label>
+
+          <label>
+            Notes from the shelf
+            <input id="notes" name="notes" type="text" placeholder="Ex: family size, store exclusive, organic">
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <label class="checkbox-row">
+            <input id="liveSearchToggle" name="preferLiveSearch" type="checkbox" checked>
+            <span>Prefer live Walmart lookup when available</span>
+          </label>
+        </div>
+
+        <button class="primary-button" id="compareButton" type="submit">Check Walmart now</button>
+      </form>
+    </section>
+
+    <section class="card result-card hidden" id="resultCard">
+      <div class="section-heading">
+        <h2>3. Recommendation</h2>
+        <p>Decision, confidence, and match quality are kept explicit so the user knows how much to trust the result.</p>
+      </div>
+
+      <div class="status-strip" id="statusStrip">Ready to compare</div>
+      <div class="recommendation-banner" id="recommendationBanner"></div>
+
+      <div class="metrics-grid">
+        <article>
+          <span class="metric-label">Match tier</span>
+          <strong id="matchTierValue">Not checked</strong>
+        </article>
+        <article>
+          <span class="metric-label">Confidence</span>
+          <strong id="confidenceValue">0%</strong>
+        </article>
+        <article>
+          <span class="metric-label">Savings</span>
+          <strong id="savingsValue">$0.00</strong>
+        </article>
+      </div>
+
+      <div class="comparison-summary" id="comparisonSummary"></div>
+
+      <div class="action-row">
+        <button class="secondary-button" id="addToCartButton" type="button">Add to physical cart</button>
+        <button class="ghost-button" id="saveForLaterButton" type="button">Add to later list</button>
+      </div>
+    </section>
+
+    <section class="card lists-card">
+      <div class="section-heading">
+        <h2>Saved decisions</h2>
+        <p>These lists stay on the device for now. The cloud plan is ready for account sync later.</p>
+      </div>
+
+      <div class="saved-grid">
+        <div>
+          <h3>Physical cart</h3>
+          <ul id="cartList" class="saved-list"></ul>
+        </div>
+        <div>
+          <h3>Buy later at Walmart</h3>
+          <ul id="laterList" class="saved-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
